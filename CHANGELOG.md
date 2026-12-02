@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-02
+
 ### Added
 
 - First version of the Rabot Energy integration, created from the Gladys JavaScript template.
@@ -27,4 +29,5 @@ the notes of the version's GitHub Release.
 
 - The demo devices, the weather example and their scene, widget and manifest entries.
 
-[Unreleased]: https://github.com/gboulvin/gladys-rabot-energy/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-rabot-energy/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-rabot-energy/releases/tag/v1.1.0

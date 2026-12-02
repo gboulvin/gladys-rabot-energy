@@ -8,8 +8,8 @@
     "de": "Dynamische Strompreise und Rabot Charge von Rabot Energy",
     "es": "Precios dinámicos de electricidad y Rabot Charge de Rabot Energy"
   },
-  "version": "1.0.0",
-  "docker_image": "ghcr.io/gboulvin/gladys-rabot-energy:1.0.0",
+  "version": "1.1.0",
+  "docker_image": "ghcr.io/gboulvin/gladys-rabot-energy:1.1.0",
   "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-rabot-energy/main/cover.png",
   "categories": ["energy"],
