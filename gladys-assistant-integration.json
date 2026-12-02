@@ -3,177 +3,412 @@
   "type": "device",
   "name": "Rabot Energy",
   "description": {
-    "en": "Tarif dynamique + Rabot Charge",
-    "fr": "Intégration Rabot Energy pour Gladys Assistant.",
-    "de": "Rabot Energy-Integration für Gladys Assistant.",
-    "es": "Integración de Rabot Energy para Gladys Assistant."
+    "en": "Dynamic electricity prices and Rabot Charge from Rabot Energy",
+    "fr": "Prix dynamiques de l'électricité et Rabot Charge de Rabot Energy",
+    "de": "Dynamische Strompreise und Rabot Charge von Rabot Energy",
+    "es": "Precios dinámicos de electricidad y Rabot Charge de Rabot Energy"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-rabot-energy:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-rabot-energy/main/cover.png",
   "categories": ["energy"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Enter your Rabot Energy contract number and the access token of your account. Prices are read from the Rabot cloud.",
+        "fr": "Saisissez votre numéro de contrat Rabot Energy et le jeton d'accès de votre compte. Les prix sont lus depuis le cloud Rabot.",
+        "de": "Geben Sie Ihre Rabot-Energy-Vertragsnummer und das Zugriffstoken Ihres Kontos ein. Die Preise kommen aus der Rabot-Cloud.",
+        "es": "Introduzca su número de contrato de Rabot Energy y el token de acceso de su cuenta. Los precios se leen de la nube de Rabot."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/rabotcharge/ha-rabot-energy",
+          "label": {
+            "en": "How to get a token",
+            "fr": "Obtenir un jeton",
+            "de": "Token erhalten",
+            "es": "Obtener un token"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "contract_number",
+      "type": "string",
+      "label": {
+        "en": "Contract number",
+        "fr": "Numéro de contrat",
+        "de": "Vertragsnummer",
+        "es": "Número de contrato"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Your Rabot Energy contract number. It identifies the device and must match the token.",
+        "fr": "Votre numéro de contrat Rabot Energy. Il identifie l'appareil et doit correspondre au jeton.",
+        "de": "Ihre Rabot-Energy-Vertragsnummer. Sie identifiziert das Gerät und muss zum Token passen.",
+        "es": "Su número de contrato de Rabot Energy. Identifica el dispositivo y debe coincidir con el token."
+      },
+      "placeholder": {
+        "en": "e.g. 1234567",
+        "fr": "ex. 1234567",
+        "de": "z. B. 1234567",
+        "es": "p. ej. 1234567"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "access_token",
+      "type": "secret",
+      "label": {
+        "en": "Access token",
+        "fr": "Jeton d'accès",
+        "de": "Zugriffstoken",
+        "es": "Token de acceso"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "The API token of your Rabot Energy account.",
+        "fr": "Le jeton d'API de votre compte Rabot Energy.",
+        "de": "Das API-Token Ihres Rabot-Energy-Kontos.",
+        "es": "El token de API de su cuenta de Rabot Energy."
+      },
+      "required": true
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "key": "cheap_price_threshold",
+      "type": "number",
+      "label": {
+        "en": "Cheap price threshold (ct/kWh)",
+        "fr": "Seuil de prix bas (ct/kWh)",
+        "de": "Schwelle für günstigen Preis (ct/kWh)",
+        "es": "Umbral de precio bajo (ct/kWh)"
+      },
+      "description": {
+        "en": "The “Cheap price started” trigger fires when the price falls to this value or below.",
+        "fr": "Le déclencheur « Prix bas atteint » part quand le prix tombe à cette valeur ou en dessous.",
+        "de": "Der Auslöser „Günstiger Preis erreicht“ feuert, wenn der Preis auf diesen Wert oder darunter fällt.",
+        "es": "El disparador «Precio bajo alcanzado» se activa cuando el precio baja a este valor o menos."
+      },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": 15,
+      "min": -50,
+      "max": 200
+    },
+    {
+      "key": "expensive_price_threshold",
+      "type": "number",
+      "label": {
+        "en": "Expensive price threshold (ct/kWh)",
+        "fr": "Seuil de prix élevé (ct/kWh)",
+        "de": "Schwelle für hohen Preis (ct/kWh)",
+        "es": "Umbral de precio alto (ct/kWh)"
+      },
+      "description": {
+        "en": "The “Expensive price started” trigger fires when the price rises to this value or above.",
+        "fr": "Le déclencheur « Prix élevé atteint » part quand le prix monte à cette valeur ou au-dessus.",
+        "de": "Der Auslöser „Hoher Preis erreicht“ feuert, wenn der Preis auf diesen Wert oder darüber steigt.",
+        "es": "El disparador «Precio alto alcanzado» se activa cuando el precio sube a este valor o más."
+      },
+      "required": false,
+      "default": 35,
+      "min": -50,
+      "max": 200
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the Rabot service is called, in seconds (5 minutes minimum). The current price follows the quarter-hours without extra calls.",
+        "fr": "Fréquence des appels au service Rabot, en secondes (5 minutes minimum). Le prix actuel suit les quarts d'heure sans appel supplémentaire.",
+        "de": "Wie oft der Rabot-Dienst abgefragt wird, in Sekunden (mindestens 5 Minuten). Der aktuelle Preis folgt den Viertelstunden ohne weitere Abfragen.",
+        "es": "Frecuencia de las consultas al servicio Rabot, en segundos (mínimo 5 minutos). El precio actual sigue los cuartos de hora sin consultas adicionales."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": 1800,
+      "min": 300,
+      "max": 86400
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "cheap_price_started",
+      "label": {
+        "en": "Cheap price started",
+        "fr": "Prix bas atteint",
+        "de": "Günstiger Preis erreicht",
+        "es": "Precio bajo alcanzado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The price just fell to the cheap threshold or below.",
+        "fr": "Le prix vient de tomber au seuil bas ou en dessous.",
+        "de": "Der Preis ist gerade auf die Schwelle oder darunter gefallen.",
+        "es": "El precio acaba de bajar al umbral bajo o menos."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "label": {
+            "en": "Contract",
+            "fr": "Contrat",
+            "de": "Vertrag",
+            "es": "Contrato"
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "price",
+          "type": "number",
+          "label": {
+            "en": "Price (ct/kWh)",
+            "fr": "Prix (ct/kWh)",
+            "de": "Preis (ct/kWh)",
+            "es": "Precio (ct/kWh)"
+          }
+        },
+        {
+          "key": "ends_at",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Slot end (UTC)",
+            "fr": "Fin du créneau (UTC)",
+            "de": "Ende des Intervalls (UTC)",
+            "es": "Fin de la franja (UTC)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "expensive_price_started",
+      "label": {
+        "en": "Expensive price started",
+        "fr": "Prix élevé atteint",
+        "de": "Hoher Preis erreicht",
+        "es": "Precio alto alcanzado"
+      },
+      "description": {
+        "en": "The price just rose to the expensive threshold or above.",
+        "fr": "Le prix vient de monter au seuil élevé ou au-dessus.",
+        "de": "Der Preis ist gerade auf die Schwelle oder darüber gestiegen.",
+        "es": "El precio acaba de subir al umbral alto o más."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Contract",
+            "fr": "Contrat",
+            "de": "Vertrag",
+            "es": "Contrato"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "price",
+          "type": "number",
+          "label": {
+            "en": "Price (ct/kWh)",
+            "fr": "Prix (ct/kWh)",
+            "de": "Preis (ct/kWh)",
+            "es": "Precio (ct/kWh)"
+          }
+        },
+        {
+          "key": "ends_at",
+          "type": "string",
+          "label": {
+            "en": "Slot end (UTC)",
+            "fr": "Fin du créneau (UTC)",
+            "de": "Ende des Intervalls (UTC)",
+            "es": "Fin de la franja (UTC)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_prices",
+      "label": {
+        "en": "Refresh the prices",
+        "fr": "Actualiser les prix",
+        "de": "Preise aktualisieren",
+        "es": "Actualizar los precios"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Fetch the latest price preview from Rabot Energy now.",
+        "fr": "Récupère maintenant le dernier aperçu des prix chez Rabot Energy.",
+        "de": "Ruft jetzt die neueste Preisvorschau von Rabot Energy ab.",
+        "es": "Obtiene ahora la última previsión de precios de Rabot Energy."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "current_price",
+          "type": "number",
+          "label": {
+            "en": "Current price (ct/kWh)",
+            "fr": "Prix actuel (ct/kWh)",
+            "de": "Aktueller Preis (ct/kWh)",
+            "es": "Precio actual (ct/kWh)"
+          }
+        },
+        {
+          "key": "lowest_price",
+          "type": "number",
+          "label": {
+            "en": "Lowest upcoming price (ct/kWh)",
+            "fr": "Prix le plus bas à venir (ct/kWh)",
+            "de": "Niedrigster kommender Preis (ct/kWh)",
+            "es": "Precio más bajo próximo (ct/kWh)"
+          }
+        },
+        {
+          "key": "highest_price",
+          "type": "number",
+          "label": {
+            "en": "Highest upcoming price (ct/kWh)",
+            "fr": "Prix le plus haut à venir (ct/kWh)",
+            "de": "Höchster kommender Preis (ct/kWh)",
+            "es": "Precio más alto próximo (ct/kWh)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "find_cheapest_window",
+      "label": {
+        "en": "Find the cheapest time window",
+        "fr": "Trouver la période la moins chère",
+        "de": "Günstigstes Zeitfenster finden",
+        "es": "Encontrar la franja más barata"
+      },
+      "description": {
+        "en": "Finds the cheapest continuous period, e.g. to charge a car.",
+        "fr": "Trouve la période continue la moins chère, par ex. pour charger une voiture.",
+        "de": "Findet den günstigsten zusammenhängenden Zeitraum, z. B. zum Laden eines Autos.",
+        "es": "Encuentra el periodo continuo más barato, p. ej. para cargar un coche."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "key": "hours",
+          "type": "number",
+          "label": {
+            "en": "Duration (hours)",
+            "fr": "Durée (heures)",
+            "de": "Dauer (Stunden)",
+            "es": "Duración (horas)"
+          },
+          "required": true,
+          "default": 2,
+          "min": 0.25,
+          "max": 24
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "found",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Window found",
+            "fr": "Période trouvée",
+            "de": "Zeitfenster gefunden",
+            "es": "Franja encontrada"
+          }
+        },
+        {
+          "key": "starts_at",
+          "type": "string",
+          "label": {
+            "en": "Start (UTC)",
+            "fr": "Début (UTC)",
+            "de": "Beginn (UTC)",
+            "es": "Inicio (UTC)"
+          }
+        },
+        {
+          "key": "ends_at",
+          "type": "string",
+          "label": {
+            "en": "End (UTC)",
+            "fr": "Fin (UTC)",
+            "de": "Ende (UTC)",
+            "es": "Fin (UTC)"
+          }
+        },
+        {
+          "key": "starts_in_minutes",
+          "type": "number",
+          "label": {
+            "en": "Starts in (minutes)",
+            "fr": "Début dans (minutes)",
+            "de": "Beginnt in (Minuten)",
+            "es": "Empieza en (minutos)"
+          }
+        },
+        {
+          "key": "average_price",
+          "type": "number",
+          "label": {
+            "en": "Average price (ct/kWh)",
+            "fr": "Prix moyen (ct/kWh)",
+            "de": "Durchschnittspreis (ct/kWh)",
+            "es": "Precio medio (ct/kWh)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "price_overview",
+      "label": {
+        "en": "Rabot prices",
+        "fr": "Prix Rabot",
+        "de": "Rabot-Preise",
+        "es": "Precios Rabot"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Current price, next, lowest and highest upcoming prices, with a refresh button.",
+        "fr": "Prix actuel, suivant, plus bas et plus haut à venir, avec un bouton d'actualisation.",
+        "de": "Aktueller, nächster, niedrigster und höchster Preis mit Aktualisierungsknopf.",
+        "es": "Precio actual, siguiente, más bajo y más alto, con botón de actualización."
+      },
+      "icon": "zap",
+      "action_timeout_seconds": 30
     }
-  ]
+  ],
+  "countries": ["DE"]
 }
